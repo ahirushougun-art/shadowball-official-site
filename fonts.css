@@ -1,31 +1,31 @@
 /* 同梱フォント（Google Fonts の Oswald / Zen Kaku Gothic New、SIL OFL 1.1。
-   ライセンス文は fonts/ 配下の OFL-*.txt を参照）。
+   ライセンス文は同梱の OFL-*.txt を参照）。
    サイトで使う文字だけにサブセット化した woff2 を相対パスで読み込むため、
    外部CDNに接続できなくても同じ見た目で表示されます。 */
 @font-face{
   font-family:"Oswald";
-  src:url(fonts/oswald.woff2) format("woff2");
+  src:url(oswald.woff2) format("woff2");
   font-weight:200 700;
   font-style:normal;
   font-display:swap;
 }
 @font-face{
   font-family:"Zen Kaku Gothic New";
-  src:url(fonts/zen-kaku-gothic-new-Medium.woff2) format("woff2");
+  src:url(zen-kaku-gothic-new-Medium.woff2) format("woff2");
   font-weight:500;
   font-style:normal;
   font-display:swap;
 }
 @font-face{
   font-family:"Zen Kaku Gothic New";
-  src:url(fonts/zen-kaku-gothic-new-Bold.woff2) format("woff2");
+  src:url(zen-kaku-gothic-new-Bold.woff2) format("woff2");
   font-weight:700;
   font-style:normal;
   font-display:swap;
 }
 @font-face{
   font-family:"Zen Kaku Gothic New";
-  src:url(fonts/zen-kaku-gothic-new-Black.woff2) format("woff2");
+  src:url(zen-kaku-gothic-new-Black.woff2) format("woff2");
   font-weight:900;
   font-style:normal;
   font-display:swap;
