@@ -1,0 +1,1020 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="description" content="『日食のシャドウボーラー』公式サイト。相手の影を踏んで止め、自分で張った影から日食リングを撃ち抜く3対3。ブラウザでそのまま遊べます。" />
+<link rel="icon" href="favicon.webp" />
+<title>日食のシャドウボーラー｜公式サイト</title>
+<link rel="stylesheet" href="fonts.css" />
+<style>
+  :root{
+    --bg:#040a17; --ink:#f4faff;
+    --muted:#cfe2f4;
+    --faint:#aecbe6;
+    --cyan:#54e9ff; --cyan-dim:rgba(84,233,255,.45);
+    --gold:#ffd35c; --gold2:#ffa63d;
+    --violet:#c9aaff;
+    --glass:linear-gradient(135deg, rgba(26,66,118,.88), rgba(10,30,58,.92));
+    --line:rgba(140,215,255,.4);
+    --cut:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);
+    --cut-sm:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth; overflow-x:clip}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+    font-weight:500; font-size:16px; line-height:1.75; overflow-x:clip;
+    word-break:normal; overflow-wrap:break-word; line-break:strict;
+  }
+  img{display:block; max-width:100%}
+  a{color:inherit}
+  .en{font-family:"Oswald",sans-serif; letter-spacing:.14em}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .nb{white-space:nowrap}
+  ::selection{background:var(--gold); color:#201300}
+  section{scroll-margin-top:128px}
+  @media (min-width:861px){ section{scroll-margin-top:88px} }
+
+  /* ---------- header（画像に重ねない：通常フロー＋sticky） ---------- */
+  .nav{
+    position:sticky; top:0; z-index:50;
+    background:linear-gradient(180deg,#07182f,#051222);
+    border-bottom:1px solid var(--line);
+    box-shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  .nav-row{
+    display:flex; align-items:center; gap:14px;
+    width:min(1180px,100%); margin:0 auto;
+    padding:8px clamp(14px,4vw,44px);
+  }
+  .brand{display:flex; align-items:center; gap:10px; text-decoration:none; min-height:44px; min-width:0}
+  .eclipse{position:relative; width:28px; height:28px; flex:none}
+  .eclipse::before{content:""; position:absolute; inset:3px; border-radius:50%;
+    background:#02060f; box-shadow:0 0 0 2px var(--gold), 0 0 14px rgba(255,211,92,.85), inset 0 0 8px rgba(255,166,61,.5)}
+  .eclipse::after{content:""; position:absolute; left:-4px; right:-4px; top:50%; height:2px;
+    background:linear-gradient(90deg,transparent,var(--cyan),transparent); transform:rotate(-18deg)}
+  .brand b{font-size:15px; font-weight:900; letter-spacing:.05em; white-space:nowrap}
+  .brand small{display:block; font-size:9px; color:var(--muted); letter-spacing:.32em; line-height:1.2}
+  .nav-links{margin-left:auto; display:flex; gap:2px; align-items:center}
+  .nav-links a{
+    text-decoration:none; font-size:14px; font-weight:700; color:#e6f2fd;
+    padding:10px 12px; min-height:44px; display:inline-flex; align-items:center; white-space:nowrap;
+  }
+  .nav-links a:hover{color:#fff; text-decoration:underline; text-underline-offset:4px}
+  .btn{
+    position:relative; display:inline-flex; align-items:center; justify-content:center; gap:12px;
+    text-decoration:none; font-weight:900; letter-spacing:.08em; cursor:pointer;
+    clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+    min-height:48px; padding:11px 28px; font-size:15px; white-space:nowrap; color:#eaf7ff;
+    background:linear-gradient(180deg, rgba(38,96,162,.5), rgba(10,34,66,.74));
+    box-shadow:inset 0 0 0 1px rgba(140,215,255,.55), inset 0 1px 0 rgba(255,255,255,.16), 0 0 18px rgba(84,233,255,.13);
+    transition:transform .18s ease, box-shadow .18s ease, background .18s ease;
+  }
+  .btn:hover{transform:translateY(-1px);
+    box-shadow:inset 0 0 0 1px rgba(160,230,255,.9), inset 0 1px 0 rgba(255,255,255,.2), 0 0 26px rgba(84,233,255,.3)}
+  .btn:active{transform:translateY(0)}
+  .btn:focus-visible{outline:2px solid var(--gold); outline-offset:3px}
+  .btn-gold{
+    color:#fff3d6;
+    background:linear-gradient(180deg, rgba(255,211,92,.2), rgba(13,36,70,.82));
+    box-shadow:inset 0 0 0 1px rgba(255,211,92,.85), inset 0 -2px 0 var(--gold), 0 0 22px rgba(255,190,70,.26);
+  }
+  .btn-gold:hover{box-shadow:inset 0 0 0 1px var(--gold), inset 0 -2px 0 var(--gold), 0 0 32px rgba(255,190,70,.42)}
+  .btn-glass{color:#dcefff; background:linear-gradient(180deg, rgba(24,68,122,.42), rgba(8,28,56,.66))}
+  .btn .arr{color:var(--gold); font-weight:900; letter-spacing:0}
+  .nav-links a.btn-gold{color:#fff3d6}
+  .nav-links a.btn-gold:hover{color:#fff3d6; text-decoration:none}
+  .btn-nav{min-height:40px; padding:8px 18px; font-size:13.5px; margin-left:10px}
+
+  /* ヒーロー下：アイコンなし、番号と文字だけの索引 */
+  .hero-index{flex:1 1 100%; display:grid; grid-template-columns:repeat(3,1fr);
+    border-top:1px solid rgba(140,215,255,.28); margin-top:2px}
+  .hero-index a{display:flex; gap:12px; align-items:baseline; text-decoration:none;
+    padding:14px 16px 2px 0; min-height:54px}
+  .hero-index a + a{border-left:1px solid rgba(140,215,255,.2); padding-left:18px}
+  .hero-index .idx{font-family:"Oswald",sans-serif; font-size:13px; font-weight:700;
+    letter-spacing:.18em; color:var(--gold)}
+  .hero-index b{display:block; font-size:16px; font-weight:900; line-height:1.35; white-space:nowrap}
+  .hero-index small{display:block; font-size:12px; color:var(--muted); line-height:1.5}
+  .hero-index a:hover b{color:var(--gold)}
+  @media (max-width:860px){
+    .hero-index a{flex-direction:column; gap:1px; padding:12px 6px 2px 0; min-height:0}
+    .hero-index a + a{padding-left:12px}
+    .hero-index .idx{font-size:11.5px}
+    .hero-index b{font-size:15px}
+    .hero-index small{font-size:11px}
+  }
+
+  /* カードの英字ラベル：金の細線＋文字（全カード同じ位置） */
+  .kicker{display:flex; align-items:center; gap:10px; height:20px}
+  .kicker::before{content:""; width:22px; height:1px; flex:none; background:var(--gold);
+    box-shadow:0 0 8px rgba(255,211,92,.8)}
+  .pull{margin:18px 0 0; padding:14px 0 0; border-top:1px solid rgba(255,211,92,.5);
+    font-weight:900; font-size:16.5px; line-height:1.65; color:#fff3d6}
+  .pull em{font-style:normal; color:var(--gold)}
+
+
+  .chips{display:none}
+  @media (max-width:860px){
+    .brand b{font-size:12px; letter-spacing:.02em}
+    .eclipse{width:25px;height:25px}
+    .nav-links a:not(.btn){display:none}
+    .btn-nav{margin-left:0; padding:8px 14px; font-size:13px; min-height:40px}
+    .chips{
+      display:flex; gap:6px; padding:0 14px 8px;
+      width:min(1180px,100%); margin:0 auto;
+    }
+    .chips a{
+      flex:1; text-align:center; text-decoration:none;
+      font-size:13px; font-weight:900; color:#eaf6ff;
+      padding:7px 2px; min-height:38px; display:flex; align-items:center; justify-content:center;
+      background:rgba(16,52,100,.55); clip-path:var(--cut-sm);
+      box-shadow:inset 0 0 0 1px var(--cyan-dim); white-space:nowrap;
+    }
+    .chips a:active{background:rgba(38,96,162,.9)}
+  }
+
+  /* ---------- hero（タイトル画像は切り取らず全部見せる） ---------- */
+  .hero{background:#000; line-height:0}
+  .hero-img{width:100%; height:auto}
+  .hero-bar{
+    width:min(1180px, calc(100% - 32px)); margin:16px auto 0;
+    display:grid; grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);
+    align-items:center; gap:18px clamp(24px,3.5vw,44px);
+    padding:22px clamp(18px,3.5vw,34px) 18px;
+    background:var(--glass); clip-path:var(--cut);
+    box-shadow:inset 0 0 0 1px var(--line), 0 18px 50px rgba(0,0,0,.5);
+  }
+  .hero-copy{min-width:0}
+  /* 試合映像：ボタンの直上。タイトル→映像→ボタンの流れで見せる */
+  .hero-media{display:flex; flex-direction:column; gap:12px; min-width:0}
+  /* 動画の枠にclip-pathを掛けると端末によっては毎フレーム再描画になりカクつくため、
+     動画まわりだけ角丸にする */
+  .hero-scene{position:relative; border-radius:10px; overflow:hidden;
+    aspect-ratio:16/9; background:#081e3e; line-height:0;
+    box-shadow:0 0 0 1px var(--line), 0 14px 36px rgba(0,0,0,.45)}
+  .hero-video{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block}
+  .hero-sub{
+    position:absolute; left:12px; bottom:12px; z-index:4; pointer-events:none;
+    padding:6px 16px 7px 13px; line-height:1.35;
+    font-size:clamp(16px,4.4vw,21px); font-weight:900; letter-spacing:.1em; color:#fff;
+    text-shadow:0 1px 6px rgba(0,0,0,.65);
+    background:linear-gradient(100deg, rgba(13,52,102,.93), rgba(34,20,84,.9));
+    clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
+    box-shadow:inset 0 0 0 1px rgba(140,215,255,.65), inset 0 -2px 0 var(--gold),
+      0 8px 22px rgba(0,0,0,.5), 0 0 18px rgba(84,233,255,.22);
+    opacity:0; transform:translateX(-46px) skewX(-12deg);
+  }
+  .hero-sub.show{animation:subCut 1.15s ease-out both}
+  .hero-sub.static{opacity:1; transform:skewX(-4deg)}
+  .hero-meta{display:flex; align-items:center; gap:10px; margin:0 0 10px;
+    font-size:12.5px; font-weight:700; letter-spacing:.16em; color:var(--cyan)}
+  .hero-meta::before{content:""; width:26px; height:1px; background:var(--gold);
+    box-shadow:0 0 8px rgba(255,211,92,.8)}
+  .hero-bar .catch{font-size:clamp(28px,6.4vw,38px); font-weight:900; letter-spacing:.03em; line-height:1.32}
+  .hero-bar .catch em{font-style:normal; color:var(--gold)}
+  .hero-bar .catch .v{color:var(--violet)}
+  .hero-bar p{margin:8px 0 0; color:var(--muted); font-size:15px; line-height:1.7}
+  .hero-cta{display:flex; flex-wrap:wrap; gap:10px}
+  .hero-cta .btn-gold{flex:1 1 auto; min-height:54px; font-size:16px}
+  .hero-cta .btn-glass{flex:0 1 auto; min-height:54px}
+  .hero-index{grid-column:1 / -1}
+  @media (max-width:860px){
+    .hero-bar{grid-template-columns:minmax(0,1fr); margin-top:14px; padding:18px 18px 16px; gap:14px}
+    .hero-meta{letter-spacing:.1em; font-size:12px}
+    .hero-cta{width:100%}
+    .hero-cta .btn-gold{flex:1 1 auto; min-height:52px; font-size:15.5px; padding:11px 14px}
+    .hero-cta .btn-glass{flex:0 1 auto; min-height:52px; font-size:14.5px; padding:11px 14px}
+  }
+
+  /* ---------- marquee ---------- */
+  .marquee-wrap{overflow:hidden; margin:30px 0 0}
+  .marquee{overflow:hidden;
+    border-block:1px solid var(--line);
+    background:linear-gradient(90deg, rgba(13,44,84,.95), rgba(46,24,96,.92), rgba(13,44,84,.95))}
+  .marquee-track{display:flex; width:max-content; animation:slide 30s linear infinite}
+  .marquee span{
+    font-family:"Oswald",sans-serif; font-weight:600; letter-spacing:.22em; font-size:14px;
+    padding:9px 24px; white-space:nowrap; color:#e2f2ff;
+  }
+  .marquee span b{color:var(--gold); font-weight:700}
+  .marquee span u{text-decoration:none; color:var(--violet)}
+  @keyframes slide{to{transform:translateX(-50%)}}
+
+  /* ---------- sections ---------- */
+  section{width:min(1180px, calc(100% - 32px)); margin:0 auto; padding:clamp(44px,7vw,76px) 0 0}
+  .sec-head{margin-bottom:clamp(20px,3.5vw,34px)}
+  .sec-head .no{
+    display:flex; align-items:center; gap:12px;
+    font-family:"Oswald",sans-serif; font-size:13px; font-weight:700; letter-spacing:.3em;
+    color:var(--cyan); margin-bottom:12px;
+  }
+  .sec-head .no::after{content:""; width:64px; height:1px;
+    background:linear-gradient(90deg, var(--cyan-dim), transparent)}
+  .sec-head h2{margin:0; font-size:clamp(28px,6.9vw,46px); font-weight:900; line-height:1.3; letter-spacing:.02em}
+  .sec-head h2 em{font-style:normal; color:var(--gold)}
+  .sec-head h2 .v{color:var(--violet)}
+  .sec-head .lead{margin:10px 0 0; color:var(--muted); font-size:15.5px; line-height:1.7; max-width:46em}
+
+  /* about */
+  .about{display:grid; grid-template-columns:1.05fr .95fr; gap:clamp(20px,4vw,48px); align-items:start}
+  .about figure{margin:0; position:relative}
+  .about figure img{width:100%; aspect-ratio:16/10; object-fit:cover; clip-path:var(--cut);
+    box-shadow:0 24px 60px rgba(0,0,0,.55)}
+  .about figcaption{margin-top:10px; font-size:13px; color:var(--muted); letter-spacing:.04em}
+  .about .big{font-size:clamp(24px,5.6vw,32px); font-weight:900; line-height:1.45; margin:0 0 12px}
+  .about .big em{font-style:normal; color:var(--gold)}
+  .about p{color:var(--muted); margin:0 0 12px; font-size:15.5px; line-height:1.75}
+  .about p b{color:#fff}
+  .facts{display:flex; gap:8px; margin-top:18px}
+  .fact{flex:1; padding:12px 8px; background:var(--glass); clip-path:var(--cut-sm);
+    box-shadow:inset 0 0 0 1px var(--line); text-align:center}
+  .fact b{display:block; font-size:21px; font-weight:900; line-height:1.25; white-space:nowrap}
+  .fact b small{font-size:13px; color:var(--gold)}
+  .fact span{font-size:12px; color:var(--muted); letter-spacing:.04em; display:block; line-height:1.5; margin-top:3px}
+  @media (max-width:860px){ .about{grid-template-columns:1fr} }
+
+  /* ---------- carousel 共通 ---------- */
+  .carousel{position:relative}
+  .car-track{
+    display:flex; gap:14px; overflow-x:auto; overflow-y:hidden;
+    scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch;
+    scrollbar-width:none; padding:4px 2px 12px; margin:0;
+    overscroll-behavior-x:contain;
+  }
+  .car-track::-webkit-scrollbar{display:none}
+  .car-slide{flex:0 0 min(88%,640px); scroll-snap-align:start; min-width:0}
+  .car-ctrl{
+    display:flex; align-items:center; justify-content:flex-start; gap:10px; margin-top:2px; max-width:100%;
+  }
+  .car-btn{
+    width:42px; height:42px; flex:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    font-size:22px; font-weight:900; line-height:1; color:#eaf7ff;
+    background:linear-gradient(180deg, rgba(38,96,162,.5), rgba(10,34,66,.74)); border:0; clip-path:var(--cut-sm);
+    box-shadow:inset 0 0 0 1px var(--cyan-dim);
+    font-family:inherit;
+  }
+  .car-btn:active{background:rgba(46,112,182,.95)}
+  .car-btn:focus-visible{outline:2px solid var(--gold); outline-offset:3px}
+  .car-dots{display:flex; gap:2px; align-items:center; min-width:0}
+  .car-dot{
+    width:19px; height:30px; padding:0; border:0; background:transparent; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .car-dot i{width:9px; height:9px; border-radius:50%; background:rgba(174,203,230,.55); display:block;
+    transition:width .25s ease, background .25s ease}
+  .car-dot[aria-current="true"] i{width:19px; border-radius:5px; background:var(--gold);
+    box-shadow:0 0 10px rgba(255,211,92,.7)}
+  .car-dot:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+  .car-count{font-family:"Oswald",sans-serif; font-size:14px; letter-spacing:.18em; color:var(--muted); min-width:44px; text-align:center}
+  .car-count b{color:var(--gold); font-size:17px}
+  .swipe-hint{
+    display:flex; align-items:center; gap:8px; color:var(--muted);
+    font-size:13px; font-weight:700; margin:0 0 8px;
+  }
+  .swipe-hint .arr{color:var(--cyan); font-size:17px; letter-spacing:.1em}
+
+  /* 勝ち方スライド */
+  .step-card{
+    height:100%; display:flex; flex-direction:column; overflow:hidden;
+    background:linear-gradient(150deg, rgba(13,44,84,.96), rgba(32,18,74,.96));
+    clip-path:var(--cut); box-shadow:inset 0 0 0 1px var(--line);
+  }
+  .step-head{display:flex; align-items:baseline; gap:14px; padding:20px 22px 0}
+  .step-head .num{font-family:"Oswald",sans-serif; font-size:40px; font-weight:700; line-height:1;
+    color:transparent; -webkit-text-stroke:2px var(--gold)}
+  .step-head h3{margin:0; font-size:28px; font-weight:900; letter-spacing:.08em; line-height:1.25}
+  .step-head .en{font-size:12px; color:var(--cyan); font-weight:700; display:block; margin-top:3px}
+  .step-scene{position:relative; margin:14px 14px 0; border-radius:10px; overflow:hidden; line-height:0;
+    aspect-ratio:16/9; background:#081e3e}
+  .step-video{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block}
+  /* 字幕カットイン：決まる瞬間に斜めに滑り込んで一瞬で消える */
+  .step-sub{
+    position:absolute; left:12px; bottom:12px; z-index:4; pointer-events:none;
+    padding:7px 18px 8px 15px; line-height:1.35;
+    font-size:clamp(17px,4.6vw,24px); font-weight:900; letter-spacing:.1em; color:#fff;
+    text-shadow:0 1px 6px rgba(0,0,0,.65);
+    background:linear-gradient(100deg, rgba(13,52,102,.93), rgba(34,20,84,.9));
+    clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
+    box-shadow:inset 0 0 0 1px rgba(140,215,255,.65), inset 0 -2px 0 var(--gold),
+      0 8px 22px rgba(0,0,0,.5), 0 0 18px rgba(84,233,255,.22);
+    opacity:0; transform:translateX(-46px) skewX(-12deg);
+  }
+  .step-sub.show{animation:subCut 1.15s ease-out both}
+  .step-sub.static{opacity:1; transform:skewX(-4deg)}
+  @keyframes subCut{
+    0%{opacity:0; transform:translateX(-46px) skewX(-12deg)}
+    16%{opacity:1; transform:translateX(6px) skewX(-6deg)}
+    26%{opacity:1; transform:translateX(0) skewX(-4deg)}
+    78%{opacity:1; transform:translateX(0) skewX(-4deg)}
+    100%{opacity:0; transform:translateX(28px) skewX(-8deg)}
+  }
+  .step-body{padding:16px 22px 20px; display:flex; flex-direction:column; gap:12px; flex:1}
+  .step-body .ttl{font-size:21px; font-weight:900; line-height:1.4}
+  .step-body p{margin:0; color:var(--muted); font-size:15px; line-height:1.75}
+  .step-body p b{color:#fff}
+  .step-body .point{margin-top:auto; padding-top:12px; border-top:1px solid rgba(255,211,92,.5);
+    font-size:14.5px; font-weight:700; line-height:1.7; color:#fff3d6}
+  .step-body .point b{color:var(--gold)}
+  .step-bar{height:4px; background:linear-gradient(90deg,var(--cyan),var(--gold),var(--violet))}
+
+  /* 再生ボタン：自動再生はせず、押した1本だけ流す。画面全体がタップ範囲 */
+  .scene-play{position:absolute; inset:0; z-index:3; width:100%; height:100%;
+    margin:0; padding:0; border:0; cursor:pointer; font-family:inherit;
+    display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(ellipse 64% 74% at 50% 50%, rgba(3,10,24,.36), rgba(3,10,24,0) 72%),
+      linear-gradient(180deg, rgba(3,10,24,0) 55%, rgba(3,10,24,.44));
+    transition:opacity .25s ease, visibility 0s}
+  .scene-play:focus-visible{outline:2px solid var(--gold); outline-offset:-3px}
+  .play-pill{display:inline-flex; align-items:center; gap:11px;
+    padding:13px 24px 13px 20px; clip-path:var(--cut-sm);
+    font-size:16px; font-weight:900; letter-spacing:.14em; color:#fff; line-height:1.2;
+    background:linear-gradient(135deg, rgba(26,66,118,.94), rgba(10,30,58,.96));
+    box-shadow:inset 0 0 0 1px rgba(140,215,255,.8), inset 0 -2px 0 var(--gold),
+      0 10px 28px rgba(0,0,0,.55), 0 0 22px rgba(84,233,255,.35)}
+  .scene-play:active .play-pill{background:linear-gradient(135deg, rgba(46,112,182,.96), rgba(16,48,92,.96))}
+  .play-tri{width:20px; height:20px; flex:none; fill:var(--gold);
+    filter:drop-shadow(0 0 6px rgba(255,211,92,.8))}
+  .play-spin{display:none; width:19px; height:19px; flex:none; border-radius:50%;
+    border:3px solid rgba(140,215,255,.35); border-top-color:var(--gold);
+    animation:playSpin .8s linear infinite}
+  @keyframes playSpin{to{transform:rotate(360deg)}}
+  .is-loading .play-tri{display:none}
+  .is-loading .play-spin{display:block}
+  .scene-dur{position:absolute; right:10px; bottom:10px; z-index:3; pointer-events:none;
+    padding:3px 10px; font-size:12px; font-weight:700; letter-spacing:.1em; color:#eaf6ff; line-height:1.5;
+    background:rgba(5,16,34,.78); clip-path:var(--cut-sm);
+    box-shadow:inset 0 0 0 1px rgba(140,215,255,.5); transition:opacity .25s ease}
+  /* 再生中はボタンの層ごと消す（半透明の層が動画に重なると描画が重くなる）。
+     一時停止は動画自体のタップで受ける */
+  .is-playing .scene-play{opacity:0; visibility:hidden; pointer-events:none;
+    transition:opacity .25s ease, visibility 0s .25s}
+  .is-playing .scene-dur{opacity:0}
+  /* 試合映像はアニメーション画像。再生中は画像のタップで止める */
+  .scene-img{user-select:none; -webkit-user-select:none; -webkit-touch-callout:none}
+  .is-playing .scene-img{cursor:pointer}
+
+  /* 主な要素：PCはグリッド、スマホはカルーセル */
+  .feat-track{display:grid; grid-template-columns:repeat(6,1fr); gap:14px}
+  .card{
+    position:relative; overflow:hidden; clip-path:var(--cut); min-height:300px; height:100%;
+    container-type:inline-size;
+    background:var(--glass); box-shadow:inset 0 0 0 1px var(--line);
+    display:flex; flex-direction:column; justify-content:flex-end;
+  }
+  .card img.bg{position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+  .card .shade{position:absolute; inset:0;
+    background:linear-gradient(185deg, rgba(3,10,24,.12) 22%, rgba(3,10,24,.8) 56%, rgba(3,10,24,.97) 86%)}
+  /* 全カード共通の行グリッド：英字ラベル・見出し・本文の開始位置を正確に揃える */
+  .card .body{position:relative; z-index:2; padding:0 22px 20px; height:196px;
+    display:grid; grid-template-rows:20px 40px 1fr auto; gap:6px; align-content:start;
+    text-shadow:0 1px 8px rgba(0,0,0,.85)}
+  .card .en{font-size:12px; font-weight:700; color:var(--cyan); line-height:1}
+  /* タイトルは常に一行：カード幅に比例して文字が伸縮する（390pxで約19px） */
+  .card h3{margin:0; font-size:clamp(20px,2.4vw,26px); font-size:clamp(16.5px,6.2cqw,26px);
+    font-weight:900; line-height:1.38; white-space:nowrap}
+  .card p{margin:0; color:#e8f2fc; font-size:14.5px; line-height:1.7; max-width:34em}
+  .card .tag{position:absolute; top:14px; left:14px; z-index:3;
+    padding:6px 11px; font-size:11.5px; font-weight:700; letter-spacing:.12em; color:#ffe9b0;
+    background:rgba(5,16,34,.74); clip-path:var(--cut-sm);
+    box-shadow:inset 0 0 0 1px rgba(255,211,92,.6)}
+  .c-story{grid-column:span 4; min-height:360px}
+  .c-league{grid-column:span 2}
+  .c-chip{grid-column:span 2}
+  .c-card{grid-column:span 2}
+  .c-frame{grid-column:span 2}
+  .c-story .cast{position:absolute; right:2%; bottom:0; height:84%; display:flex; align-items:flex-end; z-index:1}
+  .c-story .cast img{height:100%; width:auto; filter:drop-shadow(0 14px 24px rgba(0,0,0,.55))}
+  .c-story .cast img + img{margin-left:-34px; height:82%}
+  .c-story .body{max-width:54%}
+  .c-frame img.bg{object-position:32% 28%; filter:brightness(.8) saturate(1.05)}
+  .c-frame .mech{position:absolute; right:1%; bottom:0; height:88%; width:auto; z-index:1;
+    filter:drop-shadow(0 0 26px rgba(84,233,255,.35))}
+  .c-frame .body{padding-right:76px}
+  .awaken{display:flex; gap:8px; flex-wrap:nowrap; width:max-content; max-width:calc(100% + 64px)}
+  .awaken span{font-size:12.5px; font-weight:900; letter-spacing:.06em; padding:6px 11px;
+    clip-path:var(--cut-sm); background:rgba(10,42,80,.88); box-shadow:inset 0 0 0 1px var(--cyan-dim); text-shadow:none}
+  .awaken span b{color:var(--gold); font-family:"Oswald",sans-serif; margin-right:5px}
+  .feat-ctrl{display:none}
+  .feat-hint{display:none}
+  @media (max-width:860px){
+    .feat-track{
+      display:flex; gap:12px; overflow-x:auto; overflow-y:hidden;
+      scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch;
+      scrollbar-width:none; padding:4px 2px 12px; margin:0;
+      overscroll-behavior-x:contain;
+    }
+    .feat-track::-webkit-scrollbar{display:none}
+    .feat-track .card{flex:0 0 88%; scroll-snap-align:start; min-height:384px}
+    .card .body{height:218px; padding:0 20px 18px; grid-template-rows:20px 34px 1fr auto}
+    .card h3{line-height:1.4}
+    .c-story .body{max-width:100%}
+    .c-story .cast{height:62%; opacity:.3}
+    .c-story .shade{background:linear-gradient(185deg, rgba(3,10,24,.2) 18%, rgba(3,10,24,.86) 54%, rgba(3,10,24,.98) 86%)}
+    .c-frame .body{padding-right:84px}
+    .c-frame .mech{height:64%; opacity:.95}
+    .feat-ctrl{display:flex}
+    .feat-hint{display:flex}
+  }
+
+  /* how to start */
+  .start{
+    position:relative; overflow:hidden; clip-path:var(--cut);
+    background:linear-gradient(115deg, rgba(13,50,100,.97), rgba(40,20,90,.97) 70%);
+    box-shadow:inset 0 0 0 1px var(--line);
+    padding:clamp(26px,4.5vw,44px);
+  }
+  .start::before{content:""; position:absolute; right:-90px; top:-90px; width:260px; height:260px;
+    border-radius:50%; border:1px solid rgba(255,211,92,.4); opacity:.6;
+    box-shadow:0 0 44px rgba(255,190,70,.22), inset 0 0 44px rgba(255,190,70,.14)}
+  .start::after{content:""; position:absolute; right:-34px; top:-34px; width:150px; height:150px;
+    border-radius:50%; background:#050b18; opacity:.85;
+    box-shadow:0 0 0 1px rgba(255,211,92,.55), 0 0 34px rgba(255,190,70,.35)}
+  .start h2{position:relative; z-index:1; margin:0 0 10px; font-size:clamp(23px,6.3vw,40px); font-weight:900; line-height:1.4}
+  .start h2 em{font-style:normal; color:var(--gold)}
+  .start .sub{position:relative; z-index:1; color:var(--muted); margin:0 0 24px; max-width:38em; font-size:15.5px; line-height:1.75}
+  .route{position:relative; z-index:1; display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:26px}
+  .route div{padding:16px 18px; background:rgba(7,24,50,.66); clip-path:var(--cut-sm);
+    box-shadow:inset 0 0 0 1px var(--line)}
+  .route .en{color:var(--gold); font-size:12px; font-weight:700}
+  .route b{display:block; font-size:17px; font-weight:900; margin:3px 0 4px}
+  .route p{margin:0; font-size:14px; line-height:1.7; color:var(--muted)}
+  .start .btn{position:relative; z-index:1; font-size:16px; padding:14px 36px; min-height:54px}
+  .start .note{position:relative; z-index:1; margin:12px 0 0; font-size:13.5px; color:var(--muted)}
+  @media (max-width:860px){
+    .route{grid-template-columns:1fr; gap:10px}
+    .route div{padding:14px 16px}
+    .start .btn{width:100%}
+    .start::after{width:104px;height:104px;right:-26px;top:-26px}
+    .start::before{width:180px;height:180px;right:-64px;top:-64px}
+  }
+
+  footer{
+    margin-top:clamp(52px,8vw,80px); border-top:1px solid var(--line);
+    background:linear-gradient(180deg, transparent, rgba(7,22,46,.95));
+    padding:36px clamp(18px,4vw,48px) 44px; text-align:center;
+  }
+  footer .t{font-weight:900; font-size:19px; letter-spacing:.06em}
+  footer .c{color:var(--muted); font-size:14.5px; margin:4px 0 20px}
+  footer nav{display:flex; justify-content:center; flex-wrap:wrap; gap:4px; margin-bottom:22px}
+  footer nav a{color:#e6f2fd; text-decoration:none; font-size:14px; font-weight:700;
+    padding:10px 14px; min-height:44px; display:inline-flex; align-items:center}
+  footer nav a:hover{color:#fff; text-decoration:underline; text-underline-offset:4px}
+  footer small{color:var(--faint); font-size:12.5px; letter-spacing:.1em}
+
+  /* スマホ固定プレイバー */
+  .playbar{display:none}
+  @media (max-width:860px){
+    body{padding-bottom:calc(70px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+    .playbar{
+      display:block; position:fixed; left:0; right:0; bottom:0; z-index:60;
+      padding:8px 14px calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+      background:linear-gradient(180deg, rgba(5,16,34,.55), rgba(5,16,34,.96) 38%);
+    }
+    .playbar-in{display:flex;gap:10px}
+    .playbar .btn{min-height:52px; font-size:15.5px; padding:11px 20px}
+    .playbar .btn-gold{flex:1}
+    .playbar .btn-glass{flex:none;padding:11px 18px;font-size:14.5px}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .marquee-track{animation:none}
+    .btn{transition:none}
+    .car-dot i{transition:none}
+    .scene-play,.scene-dur{transition:none}
+    .play-spin{animation:none}
+  }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="nav-row">
+    <a class="brand" href="#top" aria-label="日食のシャドウボーラー 公式サイト トップへ">
+      <span class="eclipse" aria-hidden="true"></span>
+      <span><b>日食のシャドウボーラー</b><small class="en">OFFICIAL SITE</small></span>
+    </a>
+    <nav class="nav-links" aria-label="ページ内メニュー">
+      <a href="#about">この競技について</a>
+      <a href="#how">勝ち方</a>
+      <a href="#features">主な要素</a>
+      <a href="#start">遊び方</a>
+      <a class="btn btn-gold btn-nav" href="https://shadowball-game.ahirushougun.workers.dev/" target="_blank" rel="noopener">試合をはじめる<span class="arr" aria-hidden="true">→</span></a>
+    </nav>
+  </div>
+  <nav class="chips" aria-label="ページ内メニュー（スマホ）">
+    <a href="#about">この競技</a>
+    <a href="#how">勝ち方</a>
+    <a href="#features">主な要素</a>
+    <a href="#start">遊び方</a>
+  </nav>
+</header>
+
+<main id="top">
+  <!-- HERO：ヘッダーの下に画像をそのまま置く（重なりなし・切り取りなし） -->
+  <div class="hero">
+    <h1 class="sr-only">日食のシャドウボーラー ― 影を踏め。影から撃て。</h1>
+    <img class="hero-img" src="title.webp" alt="『日食のシャドウボーラー』タイトル画像。白と青緑のシャドウフレームが、浮遊する日食リングへ向かって駆ける" fetchpriority="high" />
+  </div>
+  <div class="hero-bar">
+    <div class="hero-copy">
+      <p class="hero-meta"><span class="en">3 VS 3</span>ブラウザですぐ試合へ</p>
+      <div class="catch"><em class="nb">影を踏め。</em><span class="v nb">影から撃て。</span></div>
+      <p>ボールを持った相手は速い。でも影は、置いていけない。<br />その影を踏んで止めて、自分で張った影から<span class="nb">日食リング</span>を撃ち抜く競技です。</p>
+    </div>
+    <div class="hero-media">
+      <div class="hero-scene">
+        <img class="hero-video scene-img" src="hero-match-poster.jpg" data-anim="hero-match.webp" data-cue="7.95" data-duration="9.07" alt="実際のクォータービュー試合画面。相手の影を踏んで奪い、パスをつないで影の中から日食リングへ撃ち込んでゴールする一連の流れ" draggable="false" />
+        <span class="hero-sub" id="heroSub" aria-hidden="true">影打ち、決まった。</span>
+        <button class="scene-play" type="button" data-name="試合映像" aria-label="試合映像を再生">
+          <span class="play-pill"><svg class="play-tri" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5 L19.5 12 L7 19.5 Z"/></svg><span class="play-spin" aria-hidden="true"></span><span class="play-label">再生</span></span>
+        </button>
+        <span class="scene-dur" aria-hidden="true">9秒</span>
+      </div>
+      <div class="hero-cta">
+        <a class="btn btn-gold" href="https://shadowball-game.ahirushougun.workers.dev/" target="_blank" rel="noopener">試合をはじめる<span class="arr" aria-hidden="true">→</span></a>
+        <a class="btn btn-glass" href="#how">勝ち方を先に見る</a>
+      </div>
+    </div>
+    <nav class="hero-index" aria-label="勝ち方3ステップへの近道">
+      <a href="#how"><span class="idx">01</span><span><b>影踏み</b><small>影を踏んで、止める</small></span></a>
+      <a href="#how"><span class="idx">02</span><span><b>影張り</b><small>影で、道を作る</small></span></a>
+      <a href="#how"><span class="idx">03</span><span><b>影打ち</b><small>影から、撃ち抜く</small></span></a>
+    </nav>
+  </div>
+
+  <div class="marquee-wrap" aria-hidden="true">
+    <div class="marquee">
+      <div class="marquee-track" id="marqueeTrack">
+        <span>SHADOW <b>STEP</b> ― 影を踏んで止める</span><span>SHADOW <u>MAKE</u> ― 影で道を作る</span><span>SHADOW <b>SHOT</b> ― 影から撃ち抜く</span><span>ECLIPSE RING</span><span>3 vs 3</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="sec-head">
+      <span class="no">01 / ABOUT</span>
+      <h2><span class="nb">サッカーじゃない。</span><br /><em class="nb">影で戦う</em><span class="nb">、3対3。</span></h2>
+    </div>
+    <div class="about">
+      <figure>
+        <img src="bg-match.webp" alt="人工太陽ヘリオスの下、観客で埋まる近未来スタジアム" loading="lazy" />
+        <figcaption>2147年。人工太陽ヘリオスの下では、影ひとつが武器になる。</figcaption>
+      </figure>
+      <div>
+        <p class="big"><span class="nb">狙うのは、</span><span class="nb">浮かぶ<em>日食リング</em>。</span></p>
+        <p>シャドウフレームを駆り、味方2人と組む新しいチーム競技。ボールを、空に浮かぶ日食リングへ撃ち込めば得点になる。</p>
+        <p>ただしリングのバリアは、普通のシュートを通さない。通るのは<b>影の中から放った一撃だけ</b>。だから<b>相手の影を踏んで奪い、自分で影を張り、その影から撃ち抜く</b>。それが勝ち方だ。</p>
+        <div class="facts">
+          <div class="fact"><b>3<small>対</small>3</b><span>味方2人と組む</span></div>
+          <div class="fact"><b>ゴール</b><span>浮かぶ日食リング</span></div>
+          <div class="fact"><b>影<small>が</small>鍵</b><span>踏む・張る・撃つ</span></div>
+        </div>
+        <p class="pull">追うのはボールだけじゃない。<em>相手の影も、自分の影も武器になる。</em></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW TO WIN：カルーセル -->
+  <section id="how">
+    <div class="sec-head">
+      <span class="no">02 / HOW TO WIN</span>
+      <h2><span class="nb">試合は、</span><span class="v nb">この3つ</span><span class="nb">で回る。</span></h2>
+      <p class="lead">奪って、道を作って、撃ち抜く。再生ボタンを押すと、実際の試合画面が流れます。</p>
+    </div>
+
+    <p class="swipe-hint"><span class="arr" aria-hidden="true">‹ ›</span>スワイプで次へ</p>
+    <div class="carousel" id="stepsCarousel">
+      <div class="car-track steps-track" aria-label="勝ち方3ステップ（横スワイプ）">
+        <article class="car-slide">
+          <div class="step-card">
+            <div class="step-head">
+              <span class="num">01</span>
+              <h3>影踏み<span class="en">SHADOW STEP</span></h3>
+            </div>
+            <div class="step-scene">
+              <img class="step-video scene-img" src="how-step-poster.jpg" data-anim="how-step.webp" data-cue="1.15" data-duration="3" alt="実際のクォータービュー試合画面。相手保持者の金枠の影へダッシュで止まって影踏みを決め、影縛りで止めてボールを奪う場面" draggable="false" />
+              <span class="step-sub" aria-hidden="true">影を踏め。</span>
+              <button class="scene-play" type="button" data-name="影踏みの動画" aria-label="影踏みの動画を再生">
+                <span class="play-pill"><svg class="play-tri" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5 L19.5 12 L7 19.5 Z"/></svg><span class="play-spin" aria-hidden="true"></span><span class="play-label">再生</span></span>
+              </button>
+              <span class="scene-dur" aria-hidden="true">3秒</span>
+            </div>
+            <div class="step-body">
+              <div class="ttl">追いつかなくていい。影に届けばいい。</div>
+              <p>相手本体にぶつかっても、ボールは奪えない。狙うのは足元から伸びる影のほう。ダッシュで影の上に止まった瞬間、<b>「影縛り」</b>で相手が固まる。あの「踏んだ！」という手応えが、この競技の入口です。</p>
+              <div class="point"><b>ここが駆け引き：</b>影の先端で止まるほど長く止まる。あと一歩前に出るかどうかで、奪えるかが変わる。</div>
+            </div>
+            <div class="step-bar" aria-hidden="true"></div>
+          </div>
+        </article>
+        <article class="car-slide">
+          <div class="step-card">
+            <div class="step-head">
+              <span class="num">02</span>
+              <h3>影張り<span class="en">SHADOW MAKE</span></h3>
+            </div>
+            <div class="step-scene">
+              <img class="step-video scene-img" src="how-make-poster.jpg" data-anim="how-make.webp" data-cue="0.95" data-duration="3" alt="実際のクォータービュー試合画面。遮光弾が着弾して影ゾーンが張られ、ボールを持つ味方がその上を通って影加速する場面" draggable="false" />
+              <span class="step-sub" aria-hidden="true">影を張れ。</span>
+              <button class="scene-play" type="button" data-name="影張りの動画" aria-label="影張りの動画を再生">
+                <span class="play-pill"><svg class="play-tri" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5 L19.5 12 L7 19.5 Z"/></svg><span class="play-spin" aria-hidden="true"></span><span class="play-label">再生</span></span>
+              </button>
+              <span class="scene-dur" aria-hidden="true">3秒</span>
+            </div>
+            <div class="step-body">
+              <div class="ttl">道がないなら、影で作る。</div>
+              <p>遮光弾を撃つと、その場に影のゾーンが張れる。攻めの足場にも、相手を鈍らせる罠にもなる。味方の影を踏めば<b>「影加速」</b>でぐんと伸びるから、運び方はパスだけじゃない。</p>
+              <div class="point"><b>ここが発想の転換：</b>影をどこに置くかで、次の動きが決まる。囲まれたときほど効く。</div>
+            </div>
+            <div class="step-bar" aria-hidden="true"></div>
+          </div>
+        </article>
+        <article class="car-slide">
+          <div class="step-card">
+            <div class="step-head">
+              <span class="num">03</span>
+              <h3>影打ち<span class="en">SHADOW SHOT</span></h3>
+            </div>
+            <div class="step-scene">
+              <img class="step-video scene-img" src="how-shot-poster.jpg" data-anim="how-shot.webp" data-cue="1.55" data-duration="2.77" alt="実際のクォータービュー試合画面。影ゾーンの中からシュートし、バリアを貫いて日食リングに入る場面" draggable="false" />
+              <span class="step-sub" aria-hidden="true">影から撃て。</span>
+              <button class="scene-play" type="button" data-name="影打ちの動画" aria-label="影打ちの動画を再生">
+                <span class="play-pill"><svg class="play-tri" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5 L19.5 12 L7 19.5 Z"/></svg><span class="play-spin" aria-hidden="true"></span><span class="play-label">再生</span></span>
+              </button>
+              <span class="scene-dur" aria-hidden="true">3秒</span>
+            </div>
+            <div class="step-body">
+              <div class="ttl">撃つ場所を、先に作っておく。</div>
+              <p>リングのバリアは、普通のシュートを通さない。通るのは<b>影の中から放った一撃だけ</b>。だから決める前に、自分が立つ影を確保しておく。</p>
+              <div class="point"><b>決まる瞬間：</b>張った影から撃ち抜いて、バリアを貫通したとき。試合でいちばん気持ちいいところ。</div>
+            </div>
+            <div class="step-bar" aria-hidden="true"></div>
+          </div>
+        </article>
+      </div>
+      <div class="car-ctrl">
+        <button class="car-btn" type="button" data-prev aria-label="前のステップへ">‹</button>
+        <span class="car-count" data-count aria-live="polite"></span>
+        <div class="car-dots" data-dots></div>
+        <button class="car-btn" type="button" data-next aria-label="次のステップへ">›</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES：スマホはカルーセル／PCはグリッド -->
+  <section id="features">
+    <div class="sec-head">
+      <span class="no">03 / FEATURES</span>
+      <h2><span class="nb">編成で、</span><span class="nb">同じ試合が</span><em class="nb">変わる。</em></h2>
+      <p class="lead">ストーリーを進めて、チップとカードを組み替えて、また試合へ。その繰り返しが楽しくなるように作りました。</p>
+    </div>
+
+    <p class="swipe-hint feat-hint"><span class="arr" aria-hidden="true">‹ ›</span>スワイプで次へ</p>
+    <div class="carousel" id="featCarousel">
+      <div class="feat-track" aria-label="主な要素（スマホでは横スワイプ）">
+        <article class="card c-story">
+          <img class="bg" src="story-bg-dome.webp" alt="" loading="lazy" />
+          <div class="shade"></div>
+          <div class="cast" aria-hidden="true">
+            <img src="story-hero.webp" alt="" loading="lazy" />
+            <img src="story-mio.webp" alt="" loading="lazy" />
+            <img src="story-rei.webp" alt="" loading="lazy" />
+          </div>
+          <span class="tag">第一章 全20話</span>
+          <div class="body">
+            <div class="kicker"><span class="en">STORY</span></div>
+            <h3>路地裏から始まる全20話。</h3>
+            <p>即席チームで始まって、ミオ、ガルドと正式チーム「アレイシェイド」を結成するまで。リーグ戦から決勝トーナメントまで、物語は試合で進みます。</p>
+          </div>
+        </article>
+
+        <article class="card c-league">
+          <img class="bg" src="bg-match.webp" alt="" loading="lazy" />
+          <div class="shade"></div>
+          <div class="body">
+            <div class="kicker"><span class="en">LEAGUE</span></div>
+            <h3>敵9チーム、攻め方が違う。</h3>
+            <p>パスを回すチーム、壁みたいに守るチーム、影を狙ってくるチーム。同じ編成のまま全部は勝てないので、相手を見て組み替えることになります。</p>
+          </div>
+        </article>
+
+        <article class="card c-chip">
+          <img class="bg" src="shadow-chips.webp" alt="" loading="lazy" />
+          <div class="shade"></div>
+          <div class="body">
+            <div class="kicker"><span class="en">SHADOW CHIP</span></div>
+            <h3>型にはめないチップ編成。</h3>
+            <p>コストの範囲内なら組み方は自由。影踏みに寄せるか、影打ちに寄せるか。自分の手に合う型を探すのが編成の楽しさです。</p>
+          </div>
+        </article>
+
+        <article class="card c-card">
+          <img class="bg" src="tactic-cards-sr.webp" alt="" loading="lazy" />
+          <div class="shade"></div>
+          <div class="body">
+            <div class="kicker"><span class="en">TACTIC CARD</span></div>
+            <h3>味方の動きはカード次第。</h3>
+            <p>ひとりでは3対3は回らない。味方2人にどう動いてほしいか、その傾向をカードで伝えます。噛み合ったときの連携が気持ちいい。</p>
+          </div>
+        </article>
+
+        <article class="card c-frame">
+          <img class="bg" src="frame-bg.webp" alt="" loading="lazy" />
+          <div class="shade"></div>
+          <img class="mech" src="mech-front.webp" alt="白と青緑のシャドウフレーム" loading="lazy" />
+          <div class="body">
+            <div class="kicker"><span class="en">FRAME &amp; AWAKENING</span></div>
+            <h3>重ねて、翼が生える。</h3>
+            <p>集めた機体フレームは、重ねるほど覚醒が進みます。発光、オーラを経て、最後は翼を開きます。</p>
+            <div class="awaken">
+              <span><b>I</b>発光</span><span><b>II</b>オーラ</span><span><b>III</b>展翼</span>
+            </div>
+          </div>
+        </article>
+
+
+      </div>
+      <div class="car-ctrl feat-ctrl">
+        <button class="car-btn" type="button" data-prev aria-label="前の要素へ">‹</button>
+        <span class="car-count" data-count aria-live="polite"></span>
+        <div class="car-dots" data-dots></div>
+        <button class="car-btn" type="button" data-next aria-label="次の要素へ">›</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- START -->
+  <section id="start">
+    <div class="start">
+      <h2><span class="nb">説明書は</span><span class="nb">いらない。</span><em class="nb">まず触ってみて。</em></h2>
+      <p class="sub">チュートリアルの最初に勝ち方を一画面で見せて、最後に影踏み→影張り→影打ちを通しでやってもらいます。読むより、踏んだほうが早い。</p>
+      <div class="route">
+        <div><span class="en">STEP 1</span><b>開く</b><p>ブラウザでそのまま。インストールはいりません。</p></div>
+        <div><span class="en">STEP 2</span><b>影を踏んでみる</b><p>チュートリアルで3つの動きを通しで体験。</p></div>
+        <div><span class="en">STEP 3</span><b>第1話へ</b><p>路地裏の賭け試合から、物語が始まります。</p></div>
+      </div>
+      <a class="btn btn-gold" href="https://shadowball-game.ahirushougun.workers.dev/" target="_blank" rel="noopener">試合をはじめる<span class="arr" aria-hidden="true">→</span></a>
+      <p class="note">スマホでもPCでもブラウザで遊べます。試合は横画面が見やすいです。</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="t">日食のシャドウボーラー</div>
+  <p class="c">影は、置いていけない。――影を踏め。影から撃て。</p>
+  <nav aria-label="フッターメニュー">
+    <a href="#about">この競技について</a>
+    <a href="#how">勝ち方</a>
+    <a href="#features">主な要素</a>
+    <a href="#start">遊び方</a>
+    <a href="https://shadowball-game.ahirushougun.workers.dev/" target="_blank" rel="noopener">試合をはじめる</a>
+  </nav>
+  <small>© 2026–2027 日食のシャドウボーラー制作<br>All rights reserved.</small>
+</footer>
+
+<div class="playbar"><div class="playbar-in">
+  <a class="btn btn-glass" href="#how">勝ち方</a>
+  <a class="btn btn-gold" href="https://shadowball-game.ahirushougun.workers.dev/" target="_blank" rel="noopener">試合をはじめる<span class="arr" aria-hidden="true">→</span></a>
+</div></div>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var track = document.getElementById("marqueeTrack");
+  track.innerHTML += track.innerHTML;
+
+  /* ---- 試合映像：アニメーション画像（WebP）方式 ----
+     MP4のストリーミング再生は端末・回線によってカクつくため使わない。
+     初期表示は静止画（poster）だけで、アニメーション画像は読み込まない。
+     再生ボタンを押した1本だけを読み込み、全部届いてから静止画と差し替えて
+     最初から流す（読み込み中は表示を出す）。画像のタップ・別の映像の再生・
+     カルーセルのスワイプ・画面外・タブ非表示で静止画に戻して止める。
+     同時に動くのは常に1本だけ。 */
+  var sceneEls = Array.prototype.slice.call(document.querySelectorAll(".hero-scene, .step-scene"));
+  var scenes = sceneEls.map(function(el){
+    var img = el.querySelector(".scene-img");
+    var btn = el.querySelector(".scene-play");
+    return {
+      el: el, img: img, btn: btn,
+      sub: el.querySelector(".hero-sub, .step-sub"),
+      label: el.querySelector(".play-label"),
+      name: btn.getAttribute("data-name") || "動画",
+      cue: parseFloat(img.getAttribute("data-cue")) || 0,
+      duration: parseFloat(img.getAttribute("data-duration")) || 3,
+      posterUrl: img.getAttribute("src"),
+      animUrl: img.getAttribute("data-anim"),
+      alt: img.getAttribute("alt") || "",
+      imgClass: img.getAttribute("class") || "scene-img",
+      subTimer: 0, cueTimer: 0, playStart: 0,
+      wantPlay: false, playing: false, animReady: false, loading: false
+    };
+  });
+  var current = null;
+
+  function setBtnState(s, state){ /* "play" | "loading" | "pause" */
+    s.el.classList.toggle("is-loading", state === "loading");
+    s.el.classList.toggle("is-playing", state === "pause");
+    if (s.label) s.label.textContent = state === "loading" ? "読み込み中…" : "再生";
+    s.btn.setAttribute("aria-label",
+      state === "pause" ? s.name + "を一時停止" :
+      state === "loading" ? s.name + "の読み込みを中止" : s.name + "を再生");
+  }
+  function hideSub(s){
+    if (!s.sub) return;
+    s.sub.classList.remove("show", "static");
+    if (s.subTimer) { clearTimeout(s.subTimer); s.subTimer = 0; }
+  }
+  function showSub(s){
+    if (!s.sub) return;
+    hideSub(s);
+    if (reduced) {
+      s.sub.classList.add("static");
+      s.subTimer = setTimeout(function(){ hideSub(s); }, 1400);
+    } else {
+      void s.sub.offsetWidth;
+      s.sub.classList.add("show");
+    }
+  }
+  /* 字幕は再生開始からの経過で出す。ループのたびに同じ位置で出す */
+  function scheduleCue(s){
+    if (s.cueTimer) { clearTimeout(s.cueTimer); s.cueTimer = 0; }
+    if (current !== s || !s.playing) return;
+    var elapsed = (Date.now() - s.playStart) / 1000;
+    var pos = elapsed % s.duration;
+    var delay = s.cue - pos;
+    if (delay < 0) delay += s.duration;
+    s.cueTimer = setTimeout(function(){
+      if (current !== s || !s.playing) return;
+      showSub(s);
+      scheduleCue(s);
+    }, Math.max(0, delay * 1000));
+  }
+  var marqueeOffscreen = false;
+  function updateMarquee(){
+    if (!track) return;
+    track.style.animationPlayState =
+      (current && current.playing) || marqueeOffscreen ? "paused" : "";
+  }
+  /* 静止画⇔アニメーション画像の差し替え。要素ごと作り直すことで、
+     キャッシュ済みでもアニメーションが必ず最初から流れる */
+  function swapImage(s, url){
+    var next = document.createElement("img");
+    next.className = s.imgClass;
+    next.alt = s.alt;
+    next.draggable = false;
+    next.src = url;
+    s.el.replaceChild(next, s.img);
+    s.img = next;
+  }
+  function pauseScene(s){
+    s.wantPlay = false;
+    if (s.cueTimer) { clearTimeout(s.cueTimer); s.cueTimer = 0; }
+    if (s.playing) {
+      s.playing = false;
+      swapImage(s, s.posterUrl);
+    }
+    hideSub(s);
+    setBtnState(s, "play");
+    if (current === s) current = null;
+    updateMarquee();
+  }
+  function startPlayback(s){
+    swapImage(s, s.animUrl);
+    s.playing = true;
+    s.playStart = Date.now();
+    setBtnState(s, "pause");
+    scheduleCue(s);
+    updateMarquee();
+  }
+  function playScene(s){
+    scenes.forEach(function(o){ if (o !== s && (o.wantPlay || o.playing)) pauseScene(o); });
+    current = s;
+    s.wantPlay = true;
+    if (s.animReady) { startPlayback(s); return; }
+    /* 押してから読み込む。全部届くまで静止画のまま待つので、
+       流れ始めたあとは回線に左右されず滑らかに動く */
+    setBtnState(s, "loading");
+    if (s.loading) return;
+    s.loading = true;
+    var pre = new Image();
+    pre.onload = function(){
+      s.loading = false;
+      s.animReady = true;
+      if (current === s && s.wantPlay) startPlayback(s);
+    };
+    pre.onerror = function(){
+      s.loading = false;
+      if (current === s) pauseScene(s); /* 読み込めなければボタンに戻す */
+    };
+    pre.src = s.animUrl;
+  }
+  scenes.forEach(function(s){
+    s.btn.addEventListener("click", function(){
+      if (current === s && s.wantPlay) pauseScene(s);
+      else playScene(s);
+    });
+    /* 再生中はボタンが消えているので、画像のタップで止める */
+    s.el.addEventListener("click", function(e){
+      if (e.target === s.img && current === s && s.playing) pauseScene(s);
+    });
+  });
+
+  /* 画面外に出たら止める。マーキーは画面外・再生中は止める */
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.intersectionRatio < 0.25) {
+          scenes.forEach(function(s){ if (s.el === en.target && current === s) pauseScene(s); });
+        }
+      });
+    }, { threshold: [0, 0.25, 0.6] });
+    scenes.forEach(function(s){ io.observe(s.el); });
+    var marqueeEl = document.querySelector(".marquee");
+    if (marqueeEl && track) {
+      new IntersectionObserver(function(entries){
+        marqueeOffscreen = !entries[0].isIntersecting;
+        updateMarquee();
+      }).observe(marqueeEl);
+    }
+  }
+  document.addEventListener("visibilitychange", function(){
+    if (document.hidden && current) pauseScene(current);
+  });
+  /* カルーセルをスワイプしたら02の再生を止める */
+  var activeStep = 0;
+  function activateStep(i){
+    if (i === activeStep) return;
+    activeStep = i;
+    scenes.forEach(function(s){
+      if (s.el.classList.contains("step-scene") && current === s) pauseScene(s);
+    });
+  }
+
+  /* ---- カルーセル（スワイプ＋ドット＋‹ ›、端で回る） ---- */
+  function initCarousel(root, onChange){
+    if (!root) return;
+    var trackEl = root.querySelector(".car-track, .feat-track");
+    var slides = Array.prototype.slice.call(trackEl.children);
+    var dotsBox = root.querySelector("[data-dots]");
+    var countEl = root.querySelector("[data-count]");
+    var prevBtn = root.querySelector("[data-prev]");
+    var nextBtn = root.querySelector("[data-next]");
+    var current = 0, ticking = false;
+
+    var dots = slides.map(function(_, i){
+      var d = document.createElement("button");
+      d.type = "button";
+      d.className = "car-dot";
+      d.setAttribute("aria-label", (i + 1) + "枚目へ");
+      d.innerHTML = "<i></i>";
+      d.addEventListener("click", function(){ go(i); });
+      dotsBox.appendChild(d);
+      return d;
+    });
+
+    function render(){
+      dots.forEach(function(d, i){
+        d.setAttribute("aria-current", i === current ? "true" : "false");
+      });
+      countEl.innerHTML = "<b>" + (current + 1) + "</b> / " + slides.length;
+      if (onChange) onChange(current);
+    }
+    function go(i){
+      current = (i + slides.length) % slides.length;
+      var s = slides[current];
+      var left = s.offsetLeft - trackEl.offsetLeft;
+      trackEl.scrollTo({ left: left, behavior: reduced ? "auto" : "smooth" });
+      render();
+    }
+    function syncFromScroll(){
+      var best = 0, bestDist = Infinity;
+      slides.forEach(function(s, i){
+        var dist = Math.abs((s.offsetLeft - trackEl.offsetLeft) - trackEl.scrollLeft);
+        if (dist < bestDist) { bestDist = dist; best = i; }
+      });
+      if (best !== current) { current = best; render(); }
+    }
+    trackEl.addEventListener("scroll", function(){
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function(){ syncFromScroll(); ticking = false; });
+    }, { passive: true });
+
+    prevBtn.addEventListener("click", function(){ go(current - 1); });
+    nextBtn.addEventListener("click", function(){ go(current + 1); });
+    render();
+  }
+  initCarousel(document.getElementById("stepsCarousel"), activateStep);
+  initCarousel(document.getElementById("featCarousel"));
+})();
+</script>
+</body>
+</html>
